@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Huddle HDC">
+<title>Huddle Hospital da Cidade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ── */
+:root {
+  --bg:     #070d14; --sur:    #0f1923; --sur2:   #172130; --sur3:   #1e2d40;
+  --bdr:    #243347; --accent: #00d4aa; --blue:   #3b9eff;
+  --warn:   #f5a623; --danger: #ff4757; --ok:     #2ed573; --orange: #f97316;
+  --text:   #dde8f5; --muted:  #5d7b9a;
+  --r: 12px; --font: 'Inter',sans-serif; --mono: 'JetBrains Mono',monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--font); background: var(--bg); color: var(--text);
+       min-height: 100vh; padding-bottom: 100px; -webkit-font-smoothing: antialiased; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bdr); border-radius: 99px; }
+
+/* ── HEADER ── */
+#appHeader {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(7,13,20,.97); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--bdr);
+  display: flex; align-items: center; gap: 12px; padding: 12px 18px;
+}
+.hdr-logo { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+  background: linear-gradient(135deg,var(--accent),var(--blue));
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+  box-shadow: 0 0 16px rgba(0,212,170,.25); }
+.hdr-text { flex: 1; }
+.hdr-title { font-size: 14px; font-weight: 800; letter-spacing: -.3px; }
+.hdr-sub   { font-size: 10px; color: var(--muted); font-family: var(--mono); margin-top: 1px; }
+#clockBadge { font-family: var(--mono); font-size: 11px; color: var(--accent);
+  background: rgba(0,212,170,.08); border: 1px solid rgba(0,212,170,.2);
+  border-radius: 8px; padding: 5px 10px; text-align: right; line-height: 1.5; white-space: nowrap; }
+.hdr-hist { background: var(--sur2); border: 1px solid var(--bdr); color: var(--muted);
+  border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all .2s; white-space: nowrap; font-family: var(--font); }
+.hdr-hist:hover { border-color: var(--blue); color: var(--blue); }
+
+/* ── BARRA PCP ── */
+#pcpBar { background: var(--sur); border-bottom: 1px solid var(--bdr);
+  padding: 9px 18px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pcp-lbl { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; flex-shrink: 0; }
+#pcpBadge { display: flex; align-items: center; gap: 8px; }
+.pcp-pill { padding: 3px 12px; border-radius: 100px; border: 2px solid;
+  font-family: var(--mono); font-size: 12px; font-weight: 800; letter-spacing: .4px; }
+.pcp-rotina { color: var(--ok);     border-color: rgba(46,213,115,.4);  background: rgba(46,213,115,.1); }
+.pcp-n1     { color: var(--warn);   border-color: rgba(245,166,35,.4);  background: rgba(245,166,35,.1); }
+.pcp-n2     { color: var(--orange); border-color: rgba(249,115,22,.4);  background: rgba(249,115,22,.1); }
+.pcp-n3     { color: var(--danger); border-color: rgba(255,71,87,.4);   background: rgba(255,71,87,.1); }
+
+/* ── PROGRESSO + ETAPA ── */
+#progressArea { background: var(--sur2); }
+#stepInfo { display: flex; align-items: center; justify-content: space-between;
+  padding: 5px 18px 0; font-size: 11px; color: var(--muted); font-family: var(--mono); }
+#progWrap { height: 3px; background: var(--sur3); margin-top: 4px; }
+#progBar  { height: 100%; background: linear-gradient(90deg,var(--accent),var(--blue)); transition: width .3s ease; }
+
+/* ── TABS ── */
+#tabs { display: flex; overflow-x: auto; background: var(--sur); border-bottom: 1px solid var(--bdr); scrollbar-width: none; }
+#tabs::-webkit-scrollbar { display: none; }
+.tab { display: flex; align-items: center; gap: 5px; padding: 10px 14px;
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap;
+  transition: all .2s; user-select: none; }
+.tab .tn { width: 17px; height: 17px; border-radius: 50%; font-size: 9px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bdr); color: var(--muted); font-weight: 800; transition: all .2s; }
+.tab.active { color: var(--accent); border-color: var(--accent); }
+.tab.active .tn { background: var(--accent); color: #000; }
+.tab.done   { color: var(--ok); }
+.tab.done .tn { background: var(--ok); color: #000; }
+.tab.invalid { color: var(--danger); }
+.tab.invalid .tn { background: rgba(255,71,87,.2); color: var(--danger); border: 1px solid var(--danger); }
+
+/* ── MAIN ── */
+main { max-width: 780px; margin: 0 auto; padding: 20px 18px; }
+.panel { display: none; }
+.panel.active { display: block; animation: fadeUp .22s ease both; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:none; } }
+
+/* ── CARD ── */
+.card { background: var(--sur); border: 1px solid var(--bdr); border-radius: var(--r); margin-bottom: 16px; overflow: hidden; }
+.card-head { display: flex; align-items: center; gap: 10px; padding: 11px 16px;
+  border-bottom: 1px solid var(--bdr); background: var(--sur2); }
+.card-icon  { font-size: 15px; flex-shrink: 0; }
+.card-title { font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; }
+.card-badge { margin-left: auto; font-size: 10px; font-family: var(--mono);
+  background: rgba(0,212,170,.1); color: var(--accent); border: 1px solid rgba(0,212,170,.2);
+  border-radius: 6px; padding: 2px 7px; }
+.card-body  { padding: 16px; }
+
+/* ── INFO BOX ── */
+.ib { display: flex; align-items: flex-start; gap: 8px;
+  background: rgba(59,158,255,.08); border: 1px solid rgba(59,158,255,.2);
+  border-radius: 9px; padding: 10px 13px; font-size: 13px; color: #7bbfff;
+  margin-bottom: 14px; line-height: 1.5; }
+.ib i { font-size: 14px; flex-shrink: 0; font-style: normal; margin-top: 1px; }
+
+/* ── CAMPOS ── */
+.field { margin-bottom: 13px; }
+.field:last-child { margin-bottom: 0; }
+label { display: block; font-size: 11px; font-weight: 700; color: var(--muted);
+  margin-bottom: 5px; letter-spacing: .4px; text-transform: uppercase; }
+.sublabel { font-size: 11px; font-weight: 700; color: var(--muted);
+  letter-spacing: .4px; text-transform: uppercase; display: block; margin-bottom: 8px; }
+input[type=text], input[type=number], input[type=date], select, textarea {
+  width: 100%; background: var(--bg); border: 1px solid var(--bdr);
+  border-radius: 9px; padding: 10px 13px; color: var(--text);
+  font-family: var(--font); font-size: 14px;
+  outline: none; transition: border-color .18s, box-shadow .18s; -webkit-appearance: none; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,212,170,.12); }
+input.error, select.error { border-color: var(--danger) !important; box-shadow: 0 0 0 3px rgba(255,71,87,.12) !important; }
+.g2 input[type=number], .g3 input[type=number] { max-width: 100%; }
+.field > input[type=number] { max-width: 160px; }
+select { cursor: pointer; }
+textarea { resize: vertical; min-height: 62px; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+/* ── TOGGLES ── */
+.trow { display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 0; border-bottom: 1px solid var(--bdr); gap: 10px; flex-wrap: wrap; }
+.trow:last-child { border-bottom: none; padding-bottom: 0; }
+.trow-lbl { font-size: 13px; font-weight: 600; }
+.tgrp { display: flex; gap: 6px; flex-shrink: 0; }
+.tbtn { padding: 5px 13px; border-radius: 7px; border: 1px solid var(--bdr);
+  background: var(--bg); color: var(--muted); font-size: 12px; font-weight: 800;
+  cursor: pointer; transition: all .15s; font-family: var(--font); }
+.tbtn.sim.active { background: rgba(255,71,87,.14); border-color: var(--danger); color: var(--danger); }
+.tbtn.nao.active { background: rgba(46,213,115,.12); border-color: var(--ok); color: var(--ok); }
+.extra { margin-top: 10px; padding: 12px; background: var(--sur2);
+  border-radius: 9px; border: 1px solid var(--bdr); width: 100%; animation: fadeUp .2s ease; }
+
+/* ── CHIPS ── */
+.chip-row { display: flex; gap: 8px; align-items: center; }
+.chip-row input[type=text] { flex: 1; }
+.chip-row select { flex: 1; }
+.chip-row input[type=number] { max-width: 80px; }
+.add-btn { padding: 9px 13px; border-radius: 8px; border: 1px solid var(--bdr);
+  background: var(--sur2); color: var(--text); font-size: 16px; font-weight: 700;
+  cursor: pointer; transition: all .15s; flex-shrink: 0; font-family: var(--font); }
+.add-btn:hover { border-color: var(--accent); color: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip { display: flex; align-items: center; gap: 5px;
+  background: rgba(0,212,170,.09); border: 1px solid rgba(0,212,170,.22);
+  color: var(--accent); border-radius: 100px; padding: 4px 10px;
+  font-size: 12px; font-weight: 600; word-break: break-word; }
+.chip-x { cursor: pointer; color: var(--muted); font-size: 14px; line-height: 1;
+  transition: color .15s; flex-shrink: 0; }
+.chip-x:hover { color: var(--danger); }
+
+/* ── LEITO COUNTER ── */
+.leito-counter { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.leito-counter span { font-size: 11px; color: var(--muted); font-weight: 700; }
+.leito-count-val { font-family: var(--mono); font-size: 16px; font-weight: 800; }
+
+/* ── TOTAIS AUTOMÁTICOS ── */
+.auto-total { display: flex; align-items: center; justify-content: space-between;
+  border-radius: 9px; padding: 10px 14px; margin-bottom: 12px; border: 1px solid; }
+.auto-total.blue   { background: rgba(59,158,255,.07); border-color: rgba(59,158,255,.25); }
+.auto-total-lbl    { font-size: 12px; font-weight: 700; }
+.auto-total.blue   .auto-total-lbl { color: var(--blue); }
+.auto-total-val    { font-family: var(--mono); font-size: 20px; font-weight: 800; }
+.auto-total.blue   .auto-total-val { color: var(--blue); }
+
+/* ── SRPA DETALHE ── */
+.srpa-box { background: var(--sur2); border: 1px solid var(--bdr); border-radius: 9px; padding: 14px; margin-bottom: 12px; }
+.srpa-box-title  { font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: .5px; text-transform: uppercase; margin-bottom: 12px; }
+.srpa-sub-title  { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; margin-bottom: 8px; }
+.srpa-sub-title.accent { color: var(--accent); }
+.srpa-sub-title.blue   { color: var(--blue); }
+
+/* ── NÍVEL PCP ── */
+.ngrid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+.nbtn { padding: 10px 4px; border-radius: 10px; border: 2px solid var(--bdr);
+  background: var(--bg); color: var(--muted); font-family: var(--mono);
+  font-size: 13px; font-weight: 700; cursor: pointer; transition: all .18s;
+  text-align: center; line-height: 1.3; }
+.nbtn:hover { border-color: var(--blue); color: var(--text); transform: translateY(-2px); }
+.nbtn.active { transform: translateY(-3px); }
+.nbtn[data-n="R"].active { border-color: var(--ok);     color: var(--ok);     background: rgba(46,213,115,.09); box-shadow: 0 4px 14px rgba(46,213,115,.2); }
+.nbtn[data-n="1"].active { border-color: var(--warn);   color: var(--warn);   background: rgba(245,166,35,.09); box-shadow: 0 4px 14px rgba(245,166,35,.2); }
+.nbtn[data-n="2"].active { border-color: var(--orange); color: var(--orange); background: rgba(249,115,22,.09); box-shadow: 0 4px 14px rgba(249,115,22,.2); }
+.nbtn[data-n="3"].active { border-color: var(--danger); color: var(--danger); background: rgba(255,71,87,.09);  box-shadow: 0 4px 14px rgba(255,71,87,.2); }
+#nivelDesc { font-size: 12px; color: var(--muted); min-height: 18px; margin-top: 10px; font-style: italic; text-align: center; }
+
+/* ── NAV ── */
+.nav-row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 11px 22px;
+  border-radius: 9px; border: none; font-family: var(--font); font-size: 14px;
+  font-weight: 700; cursor: pointer; transition: all .18s; }
+.btn-ghost   { background: transparent; border: 1px solid var(--bdr); color: var(--muted); }
+.btn-ghost:hover { border-color: var(--text); color: var(--text); }
+.btn-primary { background: linear-gradient(135deg,var(--accent),var(--blue)); color: #000; box-shadow: 0 4px 14px rgba(0,212,170,.28); }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0,212,170,.38); }
+.btn-wa    { background: #25D366; color: #fff; box-shadow: 0 4px 14px rgba(37,211,102,.3); width: 100%; justify-content: center; font-size: 14px; padding: 13px; }
+.btn-wa:hover  { background: #1da851; transform: translateY(-1px); }
+.btn-pdf   { background: #e63946; color: #fff; box-shadow: 0 4px 14px rgba(230,57,70,.3);  width: 100%; justify-content: center; font-size: 14px; padding: 13px; }
+.btn-pdf:hover { background: #c1121f; transform: translateY(-1px); }
+.btn-share { background: var(--sur2); border: 1px solid var(--bdr); color: var(--text); font-size: 14px; padding: 13px; width: 100%; justify-content: center; }
+.btn-share:hover { border-color: var(--accent); color: var(--accent); }
+.btn-copy  { background: var(--sur2); border: 1px solid var(--bdr); color: var(--text); font-size: 13px; padding: 10px 16px; }
+.btn-copy:hover { border-color: var(--accent); color: var(--accent); }
+.btn-add-pend { padding: 7px 13px; border-radius: 7px; border: 1px solid var(--accent);
+  background: rgba(0,212,170,.1); color: var(--accent); font-weight: 700; font-size: 12px;
+  cursor: pointer; margin-bottom: 8px; font-family: var(--font); transition: all .15s; }
+.btn-add-pend:hover { background: rgba(0,212,170,.2); }
+
+/* ── SHARE GRID ── */
+.share-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ── PREVIEW ── */
+#previewBox { background: var(--bg); border: 1px solid var(--bdr); border-radius: 10px;
+  padding: 16px; font-family: var(--mono); font-size: 12px; line-height: 1.85;
+  white-space: pre-wrap; word-break: break-word; color: var(--text);
+  max-height: 380px; overflow-y: auto; margin-bottom: 14px; }
+
+/* ── MODAL HISTÓRICO ── */
+#histModal { position: fixed; inset: 0; z-index: 500;
+  background: rgba(7,13,20,.92); backdrop-filter: blur(8px);
+  display: flex; align-items: flex-end; justify-content: center; padding: 20px;
+  opacity: 0; pointer-events: none; transition: opacity .25s; }
+#histModal.open { opacity: 1; pointer-events: all; }
+#histPanel { background: var(--sur); border: 1px solid var(--bdr); border-radius: 16px;
+  width: 100%; max-width: 680px; max-height: 82vh; overflow: hidden;
+  display: flex; flex-direction: column; transform: translateY(30px); transition: transform .25s; }
+#histModal.open #histPanel { transform: none; }
+.hist-top { display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px; border-bottom: 1px solid var(--bdr); background: var(--sur2); }
+.hist-ttl { font-size: 14px; font-weight: 800; }
+.hist-cls { width: 28px; height: 28px; border-radius: 7px; background: var(--sur3);
+  border: 1px solid var(--bdr); color: var(--muted); font-size: 16px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; transition: all .15s; font-family: var(--font); }
+.hist-cls:hover { border-color: var(--danger); color: var(--danger); }
+#histList { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.hist-item { background: var(--sur2); border: 1px solid var(--bdr); border-radius: 10px;
+  padding: 12px 14px; display: flex; align-items: center; gap: 12px; transition: all .15s; cursor: pointer; }
+.hist-item:hover { border-color: var(--accent); }
+.hist-nivel { font-family: var(--mono); font-size: 11px; font-weight: 700;
+  padding: 4px 8px; border-radius: 7px; background: var(--sur3); flex-shrink: 0; white-space: nowrap; }
+.hist-info { flex: 1; }
+.hist-date { font-size: 13px; font-weight: 700; }
+.hist-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.hist-del  { color: var(--muted); font-size: 15px; padding: 4px 6px; border-radius: 6px; transition: all .15s; cursor: pointer; flex-shrink: 0; }
+.hist-del:hover { background: rgba(255,71,87,.15); color: var(--danger); }
+.hist-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 32px 0; }
+
+/* ── TOAST ── */
+#toast { position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  color: #000; font-weight: 800; font-size: 13px;
+  padding: 10px 22px; border-radius: 100px;
+  opacity: 0; transition: all .3s; pointer-events: none; z-index: 999; white-space: nowrap; }
+#toast.show  { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast.ok    { background: var(--ok); }
+#toast.error { background: var(--danger); color: #fff; }
+#toast.info  { background: var(--blue); color: #fff; }
+
+/* ── RESPONSIVO ── */
+@media (max-width: 520px) {
+  .g2, .g3, .share-grid { grid-template-columns: 1fr; }
+  .ngrid { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- ════ HEADER ════ -->
+<header id="appHeader">
+  <div class="hdr-logo">🏥</div>
+  <div class="hdr-text">
+    <div class="hdr-title">Huddle Hospital da Cidade</div>
+    <div class="hdr-sub">REGISTRO DIÁRIO · PCP</div>
+  </div>
+  <button class="hdr-hist" onclick="abrirHist()">📂 Histórico</button>
+  <div id="clockBadge">—<br>—</div>
+</header>
+
+<!-- ════ BARRA PCP ════ -->
+<div id="pcpBar">
+  <span class="pcp-lbl">Nível PCP</span>
+  <div id="pcpBadge">
+    <span class="pcp-pill pcp-rotina">ROTINA DIÁRIA</span>
+    <span style="font-size:11px;color:var(--muted);font-weight:500;">Até 57 pac. · ≤80% ocup.</span>
+  </div>
+</div>
+
+<!-- ════ PROGRESSO ════ -->
+<div id="progressArea">
+  <div id="stepInfo"><span id="stepLabel">Etapa 1 de 7</span><span id="stepName">Identificação</span></div>
+  <div id="progWrap"><div id="progBar" style="width:0%"></div></div>
+</div>
+
+<!-- ════ TABS ════ -->
+<nav id="tabs">
+  <div class="tab active" id="tab0" onclick="irTab(0)"><span class="tn">1</span>Identificação</div>
+  <div class="tab"        id="tab1" onclick="irTab(1)"><span class="tn">2</span>PS & Regulação</div>
+  <div class="tab"        id="tab2" onclick="irTab(2)"><span class="tn">3</span>Centro Cirúrgico</div>
+  <div class="tab"        id="tab3" onclick="irTab(3)"><span class="tn">4</span>Operacional</div>
+  <div class="tab"        id="tab4" onclick="irTab(4)"><span class="tn">5</span>Pendências</div>
+  <div class="tab"        id="tab5" onclick="irTab(5)"><span class="tn">6</span>Conclusão & PCP</div>
+  <div class="tab"        id="tab6" onclick="irTab(6)"><span class="tn">📤</span>Gerar</div>
+</nav>
+
+<main>
+
+<!-- ══ 0 — IDENTIFICAÇÃO ══ -->
+<div class="panel active" id="panel0">
+  <div class="ib"><i>ℹ️</i>Preencha os dados de identificação. Os campos marcados com * são obrigatórios.</div>
+  <div class="card">
+    <div class="card-head"><span class="card-icon">🗓️</span><span class="card-title">Identificação</span></div>
+    <div class="card-body">
+      <div class="g2">
+        <div class="field">
+          <label>Data *</label>
+          <input type="date" id="f_data">
+        </div>
+        <div class="field">
+          <label>Turno *</label>
+          <select id="f_turno">
+            <option value="">Selecione...</option>
+            <option>Manhã</option><option>Tarde</option><option>Noite</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Condutor do Huddle *</label>
+        <input type="text" id="f_condutor" placeholder="Nome do responsável">
+      </div>
+    </div>
+  </div>
+  <div class="nav-row">
+    <button class="btn btn-primary" onclick="avancar(0)">Próximo →</button>
+  </div>
+</div>
+
+<!-- ══ 1 — PS & REGULAÇÃO ══ -->
+<div class="panel" id="panel1">
+  <div class="card">
+    <div class="card-head"><span class="card-icon">🚨</span><span class="card-title">Pronto-Socorro</span></div>
+    <div class="card-body">
+      <div class="field">
+        <label>Nº em Observação</label>
+        <input type="number" id="f_obs" min="0" placeholder="0" oninput="calcPCP()">
+      </div>
+      <span class="sublabel" style="margin-top:4px;">Aguardando Leito — por especialidade</span>
+      <div class="g2">
+        <div class="field"><label>Clínicos</label>          <input type="number" id="f_ag_cl"   min="0" placeholder="0" oninput="calcPCP()"></div>
+        <div class="field"><label>Ortopédicos</label>       <input type="number" id="f_ag_or"   min="0" placeholder="0" oninput="calcPCP()"></div>
+        <div class="field"><label>Cirúrgicos</label>        <input type="number" id="f_ag_ci"   min="0" placeholder="0" oninput="calcPCP()"></div>
+        <div class="field"><label>Neurologia</label>        <input type="number" id="f_ag_ne"   min="0" placeholder="0" oninput="calcPCP()"></div>
+        <div class="field"><label>Bucomaxilo Facial</label> <input type="number" id="f_ag_buco" min="0" placeholder="0" oninput="calcPCP()"></div>
+        <div class="field"><label>Urologista</label>        <input type="number" id="f_ag_uro"  min="0" placeholder="0" oninput="calcPCP()"></div>
+        <div class="field"><label>Cirurgia Torácica</label> <input type="number" id="f_ag_tor"  min="0" placeholder="0" oninput="calcPCP()"></div>
+      </div>
+      <div class="field" style="margin-top:4px;">
+        <label>NEDOCS <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted);">(score — pode ultrapassar 180)</span></label>
+        <input type="number" id="f_nedocs" min="0" placeholder="Ex: 52" oninput="calcPCP(); atualizarNedocs()">
+        <div id="nedocs_label" style="margin-top:5px;font-size:12px;min-height:16px;"></div>
+      </div>
+      <div class="field">
+        <label>Maior tempo de paciente no PS (horas)</label>
+        <input type="number" id="f_tps" min="0" placeholder="Ex: 36">
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-icon">🔴</span><span class="card-title">Ala Vermelha</span></div>
+    <div class="card-body">
+      <div class="field">
+        <label>Total de Pacientes na Ala Vermelha</label>
+        <input type="number" id="f_vtotal" min="0" placeholder="0">
+      </div>
+      <span class="sublabel">Detalhamento por tipo</span>
+      <div class="g3">
+        <div class="field"><label>Neurocirurgia</label>     <input type="number" id="f_vne"   min="0" placeholder="0"></div>
+        <div class="field"><label>Alta Complexidade</label> <input type="number" id="f_vac"   min="0" placeholder="0"></div>
+        <div class="field"><label>CATE</label>              <input type="number" id="f_vcate" min="0" placeholder="0"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-icon">📋</span><span class="card-title">Regulação</span></div>
+    <div class="card-body">
+      <div class="g2">
+        <div class="field"><label>SDM – Baixa Complexidade</label><input type="number" id="f_sdmb" min="0" placeholder="0"></div>
+        <div class="field"><label>SDM – Alta Complexidade</label> <input type="number" id="f_sdma" min="0" placeholder="0"></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-row">
+    <button class="btn btn-ghost"   onclick="ir(0)">← Anterior</button>
+    <button class="btn btn-primary" onclick="avancar(1)">Próximo →</button>
+  </div>
+</div>
+
+<!-- ══ 2 — CENTRO CIRÚRGICO ══ -->
+<div class="panel" id="panel2">
+  <div class="card">
+    <div class="card-head"><span class="card-icon">🔬</span><span class="card-title">Centro Cirúrgico</span></div>
+    <div class="card-body">
+      <div class="g2" style="margin-bottom:12px;">
+        <div class="field"><label>Nº Preparo</label>       <input type="number" id="f_ccp"   min="0" placeholder="0" oninput="calcTotalCC()"></div>
+        <div class="field"><label>Nº SRPA — Total</label>  <input type="number" id="f_cct"   min="0" placeholder="0" oninput="calcTotalCC()"></div>
+        <div class="field"><label>Em Sala de Cirurgia</label><input type="number" id="f_ccsala" min="0" placeholder="0" oninput="calcTotalCC()"></div>
+        <div class="field"><label>Aguardando UTI</label>   <input type="number" id="f_ccu"   min="0" placeholder="0" oninput="calcPCP(); calcTotalCC()"></div>
+      </div>
+      <div class="srpa-box">
+        <div class="srpa-box-title">SRPA — Detalhamento por Perfil</div>
+        <div class="srpa-sub-title accent">Pacientes Ortopédicos</div>
+        <div class="g3" style="margin-bottom:14px;">
+          <div class="field"><label>Total Ortopédicos</label><input type="number" id="f_srpa_ort"   min="0" placeholder="0"></div>
+          <div class="field"><label>Masculino</label>        <input type="number" id="f_srpa_ort_m" min="0" placeholder="0"></div>
+          <div class="field"><label>Feminino</label>         <input type="number" id="f_srpa_ort_f" min="0" placeholder="0"></div>
+        </div>
+        <div class="srpa-sub-title blue">Pacientes Cirúrgicos</div>
+        <div class="g3">
+          <div class="field" style="margin-bottom:0;"><label>Total Cirúrgicos</label><input type="number" id="f_srpa_cli"   min="0" placeholder="0"></div>
+          <div class="field" style="margin-bottom:0;"><label>Masculino</label>        <input type="number" id="f_srpa_cli_m" min="0" placeholder="0"></div>
+          <div class="field" style="margin-bottom:0;"><label>Feminino</label>         <input type="number" id="f_srpa_cli_f" min="0" placeholder="0"></div>
+        </div>
+      </div>
+      <div class="auto-total blue">
+        <span class="auto-total-lbl">TOTAL PACIENTES NO CC</span>
+        <span class="auto-total-val" id="totalCC">0</span>
+      </div>
+      <div class="field">
+        <label>Maior tempo de paciente no CC (horas)</label>
+        <input type="number" id="f_tcc" min="0" placeholder="Ex: 12">
+      </div>
+    </div>
+  </div>
+  <div class="nav-row">
+    <button class="btn btn-ghost"   onclick="ir(1)">← Anterior</button>
+    <button class="btn btn-primary" onclick="avancar(2)">Próximo →</button>
+  </div>
+</div>
+
+<!-- ══ 3 — OPERACIONAL ══ -->
+<div class="panel" id="panel3">
+  <div class="card">
+    <div class="card-head"><span class="card-icon">🏨</span><span class="card-title">Informações Operacionais</span></div>
+    <div class="card-body">
+      <div class="g2">
+        <div class="field"><label>Taxa de Ocupação (%)</label><input type="number" id="f_ocup" min="0" max="200" placeholder="0" oninput="calcPCP()"></div>
+        <div class="field"><label>Nº Leitos Operacionais</label><input type="number" id="f_lop" min="0" placeholder="0"></div>
+      </div>
+      <!-- Leitos Bloqueados -->
+      <div class="field">
+        <label>Leitos Bloqueados — Setor / Nº do Leito</label>
+        <div class="chip-row">
+          <select id="s_bloq"></select>
+          <input type="text" id="l_bloq" placeholder="Nº leito (Ex: E15)" style="max-width:130px;">
+          <button class="add-btn" onclick="addChipLeito('bloq','s_bloq','l_bloq','chips_bloq','cnt_bloq')">+</button>
+        </div>
+        <div class="leito-counter">
+          <span>TOTAL BLOQUEADOS:</span>
+          <span class="leito-count-val" id="cnt_bloq" style="color:var(--danger);">0</span>
+        </div>
+        <div class="chips" id="chips_bloq"></div>
+      </div>
+      <!-- Leitos Vagos -->
+      <div class="field">
+        <label>Leitos Vagos — Setor / Nº do Leito</label>
+        <div class="chip-row">
+          <select id="s_vag"></select>
+          <input type="text" id="l_vag" placeholder="Nº leito (Ex: B08)" style="max-width:130px;">
+          <button class="add-btn" onclick="addChipLeito('vag','s_vag','l_vag','chips_vag','cnt_vag')">+</button>
+        </div>
+        <div class="leito-counter">
+          <span>TOTAL VAGOS:</span>
+          <span class="leito-count-val" id="cnt_vag" style="color:var(--ok);">0</span>
+        </div>
+        <div class="chips" id="chips_vag"></div>
+      </div>
+      <!-- Corredor -->
+      <div class="field">
+        <label>Pacientes em Corredor — Setor / Qtd</label>
+        <div class="chip-row">
+          <select id="s_corr"></select>
+          <input type="number" id="q_corr" placeholder="Qtd" min="0" style="max-width:80px;">
+          <button class="add-btn" onclick="addChipSelect('corr','chips_corr')">+</button>
+        </div>
+        <div class="chips" id="chips_corr"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-icon">🚪</span><span class="card-title">Altas e Previsões</span></div>
+    <div class="card-body">
+      <div class="field">
+        <label>Altas Efetivadas até o momento — Setor / Qtd</label>
+        <div class="chip-row">
+          <select id="s_alt"></select>
+          <input type="number" id="q_alt" placeholder="Qtd" min="0" style="max-width:80px;">
+          <button class="add-btn" onclick="addChipSelect('alt','chips_alt')">+</button>
+        </div>
+        <div class="chips" id="chips_alt"></div>
+      </div>
+      <div class="field">
+        <label>Previsão de Altas 24h — Setor / Qtd</label>
+        <div class="chip-row">
+          <select id="s_prev24"></select>
+          <input type="number" id="q_prev24" placeholder="Qtd" min="0" style="max-width:80px;">
+          <button class="add-btn" onclick="addChipSelect('prev24','chips_prev24')">+</button>
+        </div>
+        <div class="chips" id="chips_prev24"></div>
+      </div>
+      <div class="field">
+        <label>Previsão de Altas 48h — Setor / Qtd</label>
+        <div class="chip-row">
+          <select id="s_prev48"></select>
+          <input type="number" id="q_prev48" placeholder="Qtd" min="0" style="max-width:80px;">
+          <button class="add-btn" onclick="addChipSelect('prev48','chips_prev48')">+</button>
+        </div>
+        <div class="chips" id="chips_prev48"></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-row">
+    <button class="btn btn-ghost"   onclick="ir(2)">← Anterior</button>
+    <button class="btn btn-primary" onclick="avancar(3)">Próximo →</button>
+  </div>
+</div>
+
+<!-- ══ 4 — PENDÊNCIAS ══ -->
+<div class="panel" id="panel4">
+  <div class="card">
+    <div class="card-head"><span class="card-icon">⚙️</span><span class="card-title">Problemas — Áreas de Apoio</span><span class="card-badge">SIM = PROBLEMA</span></div>
+    <div class="card-body" id="apoioBody"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-icon">⏳</span><span class="card-title">Pendências Assistenciais</span></div>
+    <div class="card-body" id="pendBody"></div>
+  </div>
+  <div class="nav-row">
+    <button class="btn btn-ghost"   onclick="ir(3)">← Anterior</button>
+    <button class="btn btn-primary" onclick="avancar(4)">Próximo →</button>
+  </div>
+</div>
+
+<!-- ══ 5 — CONCLUSÃO & PCP ══ -->
+<div class="panel" id="panel5">
+  <div class="card">
+    <div class="card-head"><span class="card-icon">🎯</span><span class="card-title">Nível de PCP</span></div>
+    <div class="card-body">
+      <div class="ib" style="margin-bottom:12px;">
+        <i>📊</i>
+        <span>Calculado automaticamente: <strong>Observação PS + Aguardando Leito PS + Aguardando UTI CC</strong> e taxa de ocupação. Ajuste manualmente se necessário.</span>
+      </div>
+      <div id="pcpAutoInfo" style="text-align:center;padding:8px 0;font-size:13px;color:var(--muted);margin-bottom:12px;"></div>
+      <div class="ngrid">
+        <button class="nbtn" data-n="R" onclick="selNivel('R')">🟢<br>ROTINA</button>
+        <button class="nbtn" data-n="1" onclick="selNivel('1')">🟡<br>NÍVEL 1</button>
+        <button class="nbtn" data-n="2" onclick="selNivel('2')">🟠<br>NÍVEL 2</button>
+        <button class="nbtn" data-n="3" onclick="selNivel('3')">🔴<br>NÍVEL 3</button>
+      </div>
+      <div id="nivelDesc"></div>
+      <button class="btn btn-ghost" style="font-size:11px;margin-top:12px;" onclick="resetNivel()">↺ Recalcular automaticamente</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-icon">📝</span><span class="card-title">Observações Gerais</span></div>
+    <div class="card-body">
+      <textarea id="f_obs_g" rows="4" placeholder="Registre observações adicionais relevantes para o turno..."></textarea>
+    </div>
+  </div>
+  <div class="nav-row">
+    <button class="btn btn-ghost"   onclick="ir(4)">← Anterior</button>
+    <button class="btn btn-primary" onclick="gerarSalvar()">Gerar Relatório →</button>
+  </div>
+</div>
+
+<!-- ══ 6 — GERAR / ENVIAR ══ -->
+<div class="panel" id="panel6">
+  <div class="ib"><i>✅</i>Huddle registrado com sucesso! Revise e compartilhe.</div>
+  <div class="card">
+    <div class="card-head"><span class="card-icon">👁️</span><span class="card-title">Pré-visualização</span></div>
+    <div class="card-body">
+      <div id="previewBox">Gerando...</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+        <button class="btn btn-copy" onclick="copiar()">📋 Copiar texto</button>
+        <button class="btn btn-ghost" style="font-size:13px;" onclick="ir(0)">✏️ Editar</button>
+        <button class="btn btn-ghost" style="font-size:13px;" onclick="novoHuddle()">🔄 Novo huddle</button>
+      </div>
+    </div>
+  </div>
+  <div class="share-grid" style="margin-top:8px;">
+    <button class="btn btn-wa"  onclick="abrirWA()">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      WhatsApp
+    </button>
+    <button class="btn btn-pdf"   onclick="gerarPDF()">📄 PDF Profissional</button>
+    <button class="btn btn-share" onclick="compartilharNativo()" id="btnShare" style="display:none">📤 Compartilhar</button>
+    <button class="btn btn-copy"  onclick="copiar()" style="justify-content:center;">📋 Copiar</button>
+  </div>
+  <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:8px;">
+    WhatsApp: abre com mensagem pronta. PDF: relatório hospitalar formatado para arquivo.
+  </p>
+</div>
+
+</main>
+
+<!-- ════ MODAL HISTÓRICO ════ -->
+<div id="histModal" onclick="fecharHistSe(event)">
+  <div id="histPanel">
+    <div class="hist-top">
+      <span class="hist-ttl">📂 Histórico de Huddles</span>
+      <button class="hist-cls" onclick="fecharHist()">✕</button>
+    </div>
+    <div id="histList"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ══════════════════════════════════════════
+   #1 — DADOS CENTRALIZADOS (Melhoria 10)
+   Um único objeto de estado + constantes
+══════════════════════════════════════════ */
+
+// Setores gerados por JS — elimina repetição HTML (Melhoria 6)
+const SETORES = ['Ala A','Ala B','Ala C','Ala D','Ala G','Ala H',
+                 'Ala I','Ala J','Ala L','UTI A','UTI B','UTI C',
+                 'Ala Vermelha','CC','SDM'];
+
+const SETOR_OPT_HTML = '<option value="">Setor...</option>' +
+  SETORES.map(s => `<option value="${s}">${s}</option>`).join('');
+
+const PCP_NIVEIS = {
+  R: { label:'ROTINA DIÁRIA', cor:'pcp-rotina', emoji:'🟢', desc:'Até 57 pac. · ≤80% ocup.' },
+  1: { label:'NÍVEL 1',       cor:'pcp-n1',     emoji:'🟡', desc:'58–64 pac. · 80–90% ocup.' },
+  2: { label:'NÍVEL 2',       cor:'pcp-n2',     emoji:'🟠', desc:'65–71 pac. · 91–100% ocup.' },
+  3: { label:'NÍVEL 3',       cor:'pcp-n3',     emoji:'🔴', desc:'≥72 pac. · >100% ocup.' },
+};
+const NIVEL_DESC = {
+  R:'🟢 Rotina Diária — situação normal, manter monitoramento padrão.',
+  1:'🟡 Nível 1 — leve pressão, acionar medidas preventivas.',
+  2:'🟠 Nível 2 — pressão moderada a alta, ativar protocolos de contingência.',
+  3:'🔴 Nível 3 — máxima pressão, acionar comitê de crise.',
+};
+
+// Regras PCP documentadas explicitamente (Melhoria 1)
+// Base: total = Observação PS + Aguardando Leito PS + Aguardando UTI CC
+// Regra conforme protocolo operacional do Hospital da Cidade:
+// Nível 3: total ≥ 72 OU ocupação > 100%
+// Nível 2: total ≥ 65 OU ocupação ≥ 91%
+// Nível 1: total ≥ 58 OU ocupação ≥ 80%
+// Rotina: total < 58 E ocupação < 80%
+const PCP_REGRAS = [
+  { nivel:'3', totalMin:72, ocupMin:101 },
+  { nivel:'2', totalMin:65, ocupMin:91  },
+  { nivel:'1', totalMin:58, ocupMin:80  },
+];
+
+const TAB_NAMES = ['Identificação','PS & Regulação','Centro Cirúrgico',
+                   'Operacional','Pendências','Conclusão & PCP','Gerar'];
+
+// Estado único (Melhoria 10)
+const estado = {
+  passo:     0,
+  nivelPCP:  null,   // null = automático; string = fixado manualmente
+  nivelAtual: 'R',   // sempre reflete o nível exibido (auto ou manual)
+  chips:    { bloq:[], vag:[], corr:[], alt:[], prev24:[], prev48:[] },
+  toggles:  {},
+  pendItems:{ exames:[], parecer:[], transf:[], social:[], emad:[] },
+};
+
+/* ══════════════════════════════════════════
+   #2 — SEGURANÇA: escape XSS (Melhoria 7)
+══════════════════════════════════════════ */
+function esc(v) {
+  return String(v)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+
+/* ══════════════════════════════════════════
+   #3 — INICIALIZAÇÃO
+══════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  // Data de hoje
+  document.getElementById('f_data').valueAsDate = new Date();
+
+  // Relógio
+  const tick = () => {
+    const d = new Date();
+    document.getElementById('clockBadge').innerHTML =
+      d.toLocaleDateString('pt-BR') + '<br>' +
+      d.toLocaleTimeString('pt-BR',{ hour:'2-digit', minute:'2-digit' });
+  };
+  tick();
+  setInterval(tick, 30000);
+
+  // Injetar opções de setor nos selects (Melhoria 6)
+  document.querySelectorAll(
+    '#s_bloq, #s_vag, #s_corr, #s_alt, #s_prev24, #s_prev48'
+  ).forEach(el => { el.innerHTML = SETOR_OPT_HTML; });
+
+  // Botão compartilhar nativo (Melhoria 8)
+  if (navigator.share) {
+    document.getElementById('btnShare').style.display = 'flex';
+  }
+
+  buildApoio();
+  buildPend();
+  calcPCP();
+});
+
+/* ══════════════════════════════════════════
+   #4 — NAVEGAÇÃO + VALIDAÇÃO (Melhoria 3 e 5)
+══════════════════════════════════════════ */
+const VALIDACOES = {
+  0: [
+    ['f_data',     'Informe a data do huddle.'],
+    ['f_turno',    'Selecione o turno.'],
+    ['f_condutor', 'Informe o condutor do Huddle.'],
+  ],
+};
+
+function validar(passo) {
+  const regras = VALIDACOES[passo];
+  if (!regras) return true;
+  for (const [id, msg] of regras) {
+    const el = document.getElementById(id);
+    if (!el || !el.value.trim()) {
+      el?.focus();
+      el?.classList.add('error');
+      el?.addEventListener('input', () => el.classList.remove('error'), { once: true });
+      toast(msg, 'error');
+      return false;
+    }
+  }
+  return true;
+}
+
+function avancar(de) {
+  if (!validar(de)) return;
+  ir(de + 1);
+}
+
+function ir(p) {
+  document.getElementById('panel' + estado.passo).classList.remove('active');
+  const tabOld = document.getElementById('tab' + estado.passo);
+  tabOld.classList.remove('active');
+  tabOld.classList.add('done');
+
+  estado.passo = p;
+
+  document.getElementById('panel' + estado.passo).classList.add('active');
+  const tabNew = document.getElementById('tab' + estado.passo);
+  tabNew.classList.remove('done');
+  tabNew.classList.add('active');
+
+  // Indicador de etapa (Melhoria 5)
+  document.getElementById('stepLabel').textContent = `Etapa ${p + 1} de 7`;
+  document.getElementById('stepName').textContent  = TAB_NAMES[p] || '';
+  document.getElementById('progBar').style.width  = Math.round(p / 6 * 100) + '%';
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Clicar em tab vai direto (modo livre)
+function irTab(p) { ir(p); }
+
+/* ══════════════════════════════════════════
+   #5 — HELPERS DE LEITURA
+══════════════════════════════════════════ */
+function ni(id) { return parseInt(document.getElementById(id)?.value) || 0; }
+function vv(id, fb = '—') {
+  const el = document.getElementById(id);
+  return el && el.value.trim() ? el.value.trim() : fb;
+}
+function cs(k) {
+  return estado.chips[k].length ? estado.chips[k].join(' | ') : 'Nenhum';
+}
+function dFmt() {
+  const d = document.getElementById('f_data').value;
+  if (!d) return '—';
+  const [y,m,dd] = d.split('-');
+  return `${dd}/${m}/${y}`;
+}
+
+/* ══════════════════════════════════════════
+   #6 — CÁLCULO PCP (Melhoria 1 e 2)
+   Variáveis explícitas: totalPCP ≠ totalCC
+══════════════════════════════════════════ */
+function calcPCP() {
+  // totalPCP = PS (obs + ag. leito) + Ala Vermelha (total) + CC (preparo + srpa + em sala)
+  const obs          = ni('f_obs');
+  const agPS         = ni('f_ag_cl') + ni('f_ag_or') + ni('f_ag_ci') + ni('f_ag_ne')
+                     + ni('f_ag_buco') + ni('f_ag_uro') + ni('f_ag_tor');
+  const totalPS      = obs + agPS;
+  const totalVerm    = ni('f_vtotal');
+  const totalCCpcp   = ni('f_ccp') + ni('f_cct') + ni('f_ccsala');
+  const totalPCP     = totalPS + totalVerm + totalCCpcp;
+  const ocup         = ni('f_ocup');
+
+  // Aplicar regras documentadas (Melhoria 1)
+  let nv = 'R';
+  for (const r of PCP_REGRAS) {
+    if (totalPCP >= r.totalMin || ocup >= r.ocupMin) { nv = r.nivel; break; }
+  }
+
+  // Atualizar barra topo
+  const cfg = PCP_NIVEIS[nv];
+  document.getElementById('pcpBadge').innerHTML =
+    `<span class="pcp-pill ${cfg.cor}">${cfg.label}</span>
+     <span style="font-size:11px;color:var(--muted);font-weight:500;">${cfg.desc}</span>`;
+
+  // Info no painel 5 — distingue totalPCP de totalCC (Melhoria 2)
+  const info = document.getElementById('pcpAutoInfo');
+  if (info) {
+    info.innerHTML =
+      `<span style="font-size:20px;">${cfg.emoji}</span><br>
+       <strong style="font-size:14px;">${cfg.label}</strong><br>
+       <span style="font-size:11px;color:var(--muted);">
+         Total PCP: ${totalPCP} pac.
+         (PS: ${totalPS} · Vermelha: ${totalVerm} · CC: ${totalCCpcp})
+         · Ocup.: ${ocup || '—'}%
+       </span>`;
+  }
+
+  // Salva sempre o nível em exibição
+  estado.nivelAtual = estado.nivelPCP || nv;
+  if (!estado.nivelPCP) renderNivelBtn(nv);
+  atualizarNedocs();
+}
+
+function renderNivelBtn(nv) {
+  document.querySelectorAll('.nbtn').forEach(b => b.classList.remove('active'));
+  const btn = document.querySelector(`.nbtn[data-n="${nv}"]`);
+  if (btn) btn.classList.add('active');
+  const desc = document.getElementById('nivelDesc');
+  if (desc) desc.textContent = NIVEL_DESC[nv] || '';
+}
+
+function selNivel(nv) {
+  estado.nivelPCP  = nv;
+  estado.nivelAtual = nv;
+  renderNivelBtn(nv);
+  const cfg = PCP_NIVEIS[nv];
+  document.getElementById('pcpBadge').innerHTML =
+    `<span class="pcp-pill ${cfg.cor}">${cfg.label}</span>
+     <span style="font-size:11px;color:var(--muted);font-weight:500;">${cfg.desc}</span>`;
+}
+
+function resetNivel() {
+  estado.nivelPCP  = null;
+  estado.nivelAtual = 'R';
+  calcPCP();
+  toast('Nível recalculado automaticamente.', 'info');
+}
+
+/* ══════════════════════════════════════════
+   #7 — NEDOCS
+══════════════════════════════════════════ */
+function nedocsNivel(v) {
+  if (v <= 20)  return { txt:'Normal',              cor:'var(--ok)'     };
+  if (v <= 60)  return { txt:'Ocupado',             cor:'var(--warn)'   };
+  if (v <= 100) return { txt:'Superlotado',         cor:'var(--warn)'   };
+  if (v <= 140) return { txt:'Superlotação grave',  cor:'var(--danger)' };
+  if (v <= 180) return { txt:'Perig. superlotado',  cor:'var(--danger)' };
+  return               { txt:'Extremamente crítico',cor:'#c678ff'       };
+}
+
+function atualizarNedocs() {
+  const v  = ni('f_nedocs');
+  const el = document.getElementById('nedocs_label');
+  if (!el) return;
+  if (!v) { el.textContent = ''; return; }
+  const { txt, cor } = nedocsNivel(v);
+  el.innerHTML = `<span style="color:${cor};font-weight:700;">● ${txt}</span>`;
+}
+
+/* ══════════════════════════════════════════
+   #8 — TOTAL CC (variável explícita — Melhoria 2)
+══════════════════════════════════════════ */
+function calcTotalCC() {
+  // Aguardando UTI não entra no total — são pacientes aguardando vaga, não dentro do CC
+  const totalCC = ni('f_ccp') + ni('f_cct') + ni('f_ccsala');
+  const el = document.getElementById('totalCC');
+  if (el) el.textContent = totalCC;
+}
+
+/* ══════════════════════════════════════════
+   #9 — CHIPS — GENÉRICO e LEITO (com XSS — Melhoria 7)
+══════════════════════════════════════════ */
+function addChipSelect(key, chipId) {
+  const sel = document.getElementById('s_' + key);
+  const qty = document.getElementById('q_' + key);
+  if (!sel || !sel.value) return;
+  const q = qty ? qty.value.trim() : '';
+  estado.chips[key].push(q ? sel.value + ': ' + q : sel.value);
+  renderChips(key, chipId);
+  sel.value = '';
+  if (qty) qty.value = '';
+}
+
+function addChipLeito(key, selId, leitoId, chipId, counterId) {
+  const sel   = document.getElementById(selId);
+  const leito = document.getElementById(leitoId);
+  if (!sel || !sel.value) return;
+  const lv = leito.value.trim();
+  estado.chips[key].push(lv ? sel.value + ' – Leito ' + lv : sel.value);
+  renderChipsLeito(key, chipId, selId, leitoId, counterId);
+  sel.value = '';
+  leito.value = '';
+}
+
+function renderChips(k, chipId) {
+  const c = document.getElementById(chipId);
+  if (!c) return;
+  c.innerHTML = estado.chips[k].map((item, i) =>
+    `<div class="chip">${esc(item)}
+       <span class="chip-x" onclick="removeChip('${k}','${chipId}',${i})">×</span>
+     </div>`
+  ).join('');
+}
+
+function renderChipsLeito(k, chipId, selId, leitoId, counterId) {
+  const c = document.getElementById(chipId);
+  if (!c) return;
+  c.innerHTML = estado.chips[k].map((item, i) =>
+    `<div class="chip">${esc(item)}
+       <span class="chip-x" onclick="removeChipLeito('${k}','${chipId}','${selId}','${leitoId}','${counterId}',${i})">×</span>
+     </div>`
+  ).join('');
+  const counter = document.getElementById(counterId);
+  if (counter) counter.textContent = estado.chips[k].length;
+}
+
+function removeChip(k, chipId, i) {
+  estado.chips[k].splice(i, 1);
+  renderChips(k, chipId);
+}
+
+function removeChipLeito(k, chipId, selId, leitoId, counterId, i) {
+  estado.chips[k].splice(i, 1);
+  renderChipsLeito(k, chipId, selId, leitoId, counterId);
+}
+
+/* ══════════════════════════════════════════
+   #10 — ÁREAS DE APOIO
+══════════════════════════════════════════ */
+const APOIO_ITENS = [
+  ['equip','EQUIPAMENTOS'],['manut','MANUTENÇÃO PREDIAL'],
+  ['lab','LABORATÓRIO'],['ins','INSUMOS'],['roup','ROUPARIA'],
+];
+
+function buildApoio() {
+  APOIO_ITENS.forEach(([k]) => { if (!estado.toggles[k]) estado.toggles[k] = 'NÃO'; });
+  document.getElementById('apoioBody').innerHTML = APOIO_ITENS.map(([k, lbl]) => `
+    <div class="trow" style="flex-wrap:wrap;">
+      <span class="trow-lbl">${lbl}</span>
+      <div class="tgrp">
+        <button class="tbtn sim ${estado.toggles[k]==='SIM'?'active':''}" onclick="togApoio('${k}','SIM',this)">SIM</button>
+        <button class="tbtn nao ${estado.toggles[k]==='NÃO'?'active':''}" onclick="togApoio('${k}','NÃO',this)">NÃO</button>
+      </div>
+      <div id="xa_${k}" class="extra" style="display:${estado.toggles[k]==='SIM'?'block':'none'};">
+        <label>Descrição do problema</label>
+        <textarea id="desc_${k}" rows="2" placeholder="Setor, impacto e providência tomada..."></textarea>
+      </div>
+    </div>`).join('');
+}
+
+function togApoio(k, v, el) {
+  el.closest('.tgrp').querySelectorAll('.tbtn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  estado.toggles[k] = v;
+  const x = document.getElementById('xa_' + k);
+  if (x) x.style.display = v === 'SIM' ? 'block' : 'none';
+}
+
+function apoioTexto(k) {
+  if (estado.toggles[k] === 'NÃO') return 'NÃO';
+  const desc = vv('desc_' + k, '');
+  return desc && desc !== '—' ? `SIM — ${desc}` : 'SIM';
+}
+
+/* ══════════════════════════════════════════
+   #11 — PENDÊNCIAS (com XSS — Melhoria 7)
+══════════════════════════════════════════ */
+const SETOR_OPT_PEND = '<option value="">Setor...</option>' +
+  SETORES.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+
+const ESP_OPT = `<option value="">Especialidade...</option>
+  <option>Ortopedia</option><option>Cirurgia Geral</option><option>Bucomaxilo</option>
+  <option>Clínica Médica</option><option>Neurologia</option><option>Neurocirurgia</option>
+  <option>Vascular</option><option>Psiquiatria</option><option>Nefrologia</option>
+  <option>Infectologia</option><option>Endoscopia</option><option>Cir. Torácica</option>
+  <option>Hematologia</option><option>Cir. Cabeça/Pescoço</option>
+  <option>Cardiologia</option><option>Ginecologia</option><option>Urologia</option>`;
+
+function pendChipsHtml(key) {
+  return (estado.pendItems[key] || []).map((it, i) =>
+    `<div class="chip" style="max-width:100%;word-break:break-word;">${esc(it)}
+       <span class="chip-x" onclick="rmPendItem('${key}',${i})">×</span>
+     </div>`
+  ).join('');
+}
+
+function mkPendRow(key, label, c2Label, c2Html, obsPlh) {
+  const tog = estado.toggles[key] === 'SIM';
+  return `
+  <div class="trow" style="flex-wrap:wrap;">
+    <span class="trow-lbl">${label}</span>
+    <div class="tgrp">
+      <button class="tbtn sim ${tog?'active':''}" onclick="togPend('${key}','SIM',this,'xp_${key}')">SIM</button>
+      <button class="tbtn nao ${!tog?'active':''}" onclick="togPend('${key}','NÃO',this,'xp_${key}')">NÃO</button>
+    </div>
+    <div id="xp_${key}" class="extra" style="display:${tog?'block':'none'};">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <div><label>Setor</label><select id="ps_${key}" style="width:100%;">${SETOR_OPT_PEND}</select></div>
+        <div><label>${c2Label}</label>${c2Html}</div>
+      </div>
+      <div style="margin-bottom:8px;">
+        <label>Observação</label>
+        <input type="text" id="po_${key}" placeholder="${obsPlh}" style="width:100%;">
+      </div>
+      <button class="btn-add-pend" onclick="addPendItem('${key}')">+ Adicionar</button>
+      <div id="pchips_${key}" style="display:flex;flex-wrap:wrap;gap:6px;">${pendChipsHtml(key)}</div>
+    </div>
+  </div>`;
+}
+
+function buildPend() {
+  ['exames','parecer','transf','social','emad'].forEach(k => {
+    if (!estado.toggles[k]) estado.toggles[k] = 'NÃO';
+  });
+  document.getElementById('pendBody').innerHTML =
+    mkPendRow('exames','EXAMES EXTERNOS PENDENTES',
+      'Tipo de exame',
+      `<input type="text" id="pl_exames" placeholder="Ex: RNM, CATE..." style="width:100%;">`,
+      'Leito, urgência, contexto...') +
+    mkPendRow('parecer','PARECER SEM RESPOSTA >24H',
+      'Especialidade',
+      `<select id="pl_parecer" style="width:100%;">${ESP_OPT}</select>`,
+      'Leito, paciente, urgência...') +
+    mkPendRow('transf','TRANSFERÊNCIAS PENDENTES',
+      'Tipo',
+      `<select id="pl_transf" style="width:100%;">
+        <option value="">Tipo...</option>
+        <option>Interna</option><option>Externa</option><option>Interna + Externa</option>
+       </select>`,
+      'Destino, motivo, urgência...') +
+    mkPendRow('social','PROBLEMA SOCIAL — IMPACTANDO ALTA',
+      'Motivo',
+      `<input type="text" id="pl_social" placeholder="Ex: Sem transporte..." style="width:100%;">`,
+      'Ações em andamento...') +
+    mkPendRow('emad','PACIENTES COM PERFIL EMAD',
+      'Leito(s)',
+      `<input type="text" id="pl_emad" placeholder="Ex: E15, B08..." style="width:100%;">`,
+      'Status solicitação EMAD...');
+}
+
+function togPend(k, v, el, xid) {
+  el.closest('.tgrp').querySelectorAll('.tbtn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  estado.toggles[k] = v;
+  const x = document.getElementById(xid);
+  if (x) x.style.display = v === 'SIM' ? 'block' : 'none';
+}
+
+function addPendItem(key) {
+  const setor  = document.getElementById('ps_' + key)?.value || '';
+  const campo2 = document.getElementById('pl_' + key)?.value?.trim() || '';
+  const obs    = document.getElementById('po_' + key)?.value?.trim() || '';
+  if (!setor && !campo2 && !obs) return;
+  estado.pendItems[key].push([setor, campo2, obs].filter(Boolean).join(' | '));
+  ['ps_','pl_','po_'].forEach(p => {
+    const el = document.getElementById(p + key);
+    if (el) el.value = '';
+  });
+  const c = document.getElementById('pchips_' + key);
+  if (c) c.innerHTML = pendChipsHtml(key);
+}
+
+function rmPendItem(key, idx) {
+  estado.pendItems[key].splice(idx, 1);
+  const c = document.getElementById('pchips_' + key);
+  if (c) c.innerHTML = pendChipsHtml(key);
+}
+
+function pendTexto(key) {
+  if (estado.toggles[key] === 'NÃO') return 'NÃO';
+  const items = estado.pendItems[key] || [];
+  if (!items.length) return 'SIM';
+  return 'SIM\n' + items.map(it => '     • ' + it).join('\n');
+}
+
+/* ══════════════════════════════════════════
+   #12 — MONTAGEM DO RELATÓRIO (Melhoria 2)
+   totalPCP e totalCC explicitamente separados
+══════════════════════════════════════════ */
+function montarTexto() {
+  // Totais explícitos — fórmula PCP = PS + Vermelha + CC
+  const obs        = ni('f_obs');
+  const agPS       = ni('f_ag_cl') + ni('f_ag_or') + ni('f_ag_ci') + ni('f_ag_ne')
+                   + ni('f_ag_buco') + ni('f_ag_uro') + ni('f_ag_tor');
+  const totalPS    = obs + agPS;
+  const totalVerm  = ni('f_vtotal');
+  const totalCC    = ni('f_ccp') + ni('f_cct') + ni('f_ccsala');
+  const totalPCP   = totalPS + totalVerm + totalCC;
+  const ocup       = ni('f_ocup');
+
+  const nv   = estado.nivelAtual || estado.nivelPCP || 'R';
+  const cfg  = PCP_NIVEIS[nv];
+  const ned  = ni('f_nedocs');
+  const nedTxt = ned ? `${ned} — ${nedocsNivel(ned).txt}` : '—';
+  const gObs = vv('f_obs_g', '');
+  const SEP  = '─'.repeat(34);
+
+  return `🏥 *HUDDLE HOSPITAL DA CIDADE*
+📅 ${dFmt()}  |  Turno: ${vv('f_turno')}
+👤 Condutor: ${vv('f_condutor')}
+${SEP}
+
+${cfg.emoji} *NÍVEL PCP: ${cfg.label}*
+   Base do cálculo (PS + Ala Vermelha + CC): ${totalPCP} pac.
+   ↳ PS: ${totalPS} · Vermelha: ${totalVerm} · CC: ${totalCC}
+   Ocupação: ${ocup || '—'}%
+${SEP}
+
+🚨 *PRONTO-SOCORRO*
+• Em Observação: ${obs}
+• Aguardando Leito: ${agPS} pac.
+   ↳ Clínicos: ${ni('f_ag_cl')} | Ortopédicos: ${ni('f_ag_or')} | Cirúrgicos: ${ni('f_ag_ci')}
+   ↳ Neurologia: ${ni('f_ag_ne')} | Bucomaxilo Facial: ${ni('f_ag_buco')}
+   ↳ Urologista: ${ni('f_ag_uro')} | Cirurgia Torácica: ${ni('f_ag_tor')}
+• NEDOCS: ${nedTxt}
+• Maior tempo no PS: ${vv('f_tps','—')} h
+${SEP}
+
+📋 *REGULAÇÃO*
+• SDM Baixa Complexidade: ${ni('f_sdmb')}
+• SDM Alta Complexidade: ${ni('f_sdma')}
+• Total Ala Vermelha: ${vv('f_vtotal','0')}
+   ↳ Neurocirurgia: ${ni('f_vne')} | Alta Complexidade: ${ni('f_vac')} | CATE: ${ni('f_vcate')}
+${SEP}
+
+🔬 *CENTRO CIRÚRGICO*
+• Preparo: ${ni('f_ccp')} | SRPA: ${ni('f_cct')} | Em Sala: ${ni('f_ccsala')} | Ag.UTI: ${ni('f_ccu')}
+   ↳ SRPA Ortopédicos: ${ni('f_srpa_ort')} (M: ${ni('f_srpa_ort_m')} / F: ${ni('f_srpa_ort_f')})
+   ↳ SRPA Cirúrgicos: ${ni('f_srpa_cli')} (M: ${ni('f_srpa_cli_m')} / F: ${ni('f_srpa_cli_f')})
+• Total CC: ${totalCC}
+• Maior tempo no CC: ${vv('f_tcc','—')} h
+${SEP}
+
+🏨 *OPERACIONAL*
+• Ocupação: ${ocup || '—'}% | Leitos Operacionais: ${vv('f_lop','—')}
+• Bloqueados (${estado.chips.bloq.length}): ${cs('bloq')}
+• Vagos (${estado.chips.vag.length}): ${cs('vag')}
+• Corredor: ${cs('corr')}
+
+🚪 *ALTAS E PREVISÕES*
+• Efetivadas: ${cs('alt')}
+• Previsão 24h: ${cs('prev24')}
+• Previsão 48h: ${cs('prev48')}
+${SEP}
+
+⚙️ *ÁREAS DE APOIO*
+• Equipamentos: ${apoioTexto('equip')}
+• Manutenção Predial: ${apoioTexto('manut')}
+• Laboratório: ${apoioTexto('lab')}
+• Insumos: ${apoioTexto('ins')}
+• Rouparia: ${apoioTexto('roup')}
+${SEP}
+
+⏳ *PENDÊNCIAS ASSISTENCIAIS*
+• Exames Externos: ${pendTexto('exames')}
+• Parecer >24h: ${pendTexto('parecer')}
+• Transferências: ${pendTexto('transf')}
+• Problema Social: ${pendTexto('social')}
+• Perfil EMAD: ${pendTexto('emad')}
+${SEP}
+${gObs && gObs !== '—' ? '\n📝 Obs.: ' + gObs + '\n' : ''}
+_Gerado via Huddle Hospital da Cidade_`;
+}
+
+/* ══════════════════════════════════════════
+   #13 — HISTÓRICO APRIMORADO (Melhoria 4)
+   Estrutura rica com UUID, timestamps, totais
+══════════════════════════════════════════ */
+function salvarHist(txt) {
+  const obs      = ni('f_obs');
+  const agPS     = ni('f_ag_cl') + ni('f_ag_or') + ni('f_ag_ci') + ni('f_ag_ne')
+                 + ni('f_ag_buco') + ni('f_ag_uro') + ni('f_ag_tor');
+  const totalPCP = (obs + agPS) + ni('f_vtotal') + (ni('f_ccp') + ni('f_cct') + ni('f_ccsala'));
+  const nv       = estado.nivelAtual || estado.nivelPCP || 'R';
+  const cfg      = PCP_NIVEIS[nv];
+
+  const entrada = {
+    id:         (typeof crypto !== 'undefined' && crypto.randomUUID)
+                  ? crypto.randomUUID()
+                  : Date.now().toString(36) + Math.random().toString(36).slice(2),
+    criadoEm:  new Date().toISOString(),
+    data:       dFmt(),
+    turno:      vv('f_turno','—'),
+    condutor:   vv('f_condutor','—'),
+    nivelPCP:   nv,
+    labelPCP:   cfg.label,
+    emojiPCP:   cfg.emoji,
+    totalPCP,
+    ocupacao:   ni('f_ocup'),
+    texto:      txt,
+  };
+
+  let h = JSON.parse(localStorage.getItem('hh_hist') || '[]');
+  h.unshift(entrada);
+  if (h.length > 50) h.pop();
+  localStorage.setItem('hh_hist', JSON.stringify(h));
+}
+
+function abrirHist() {
+  const h = JSON.parse(localStorage.getItem('hh_hist') || '[]');
+  document.getElementById('histList').innerHTML = h.length
+    ? h.map(x => {
+        const hora = x.criadoEm
+          ? new Date(x.criadoEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
+          : '';
+        return `
+        <div class="hist-item" onclick="verHist('${esc(x.id)}')">
+          <div class="hist-nivel">${esc(x.emojiPCP || '')} ${esc(x.labelPCP || x.nivelPCP || '—')}</div>
+          <div class="hist-info">
+            <div class="hist-date">📅 ${esc(x.data)} — ${esc(x.turno)}${hora ? ' · '+hora : ''}</div>
+            <div class="hist-meta">👤 ${esc(x.condutor)} · Total PCP: ${x.totalPCP ?? '—'} pac. · Ocup: ${x.ocupacao ?? '—'}%</div>
+          </div>
+          <span class="hist-del" onclick="delHist('${esc(x.id)}',event)">🗑️</span>
+        </div>`;
+      }).join('')
+    : '<div class="hist-empty">Nenhum huddle salvo ainda.</div>';
+  document.getElementById('histModal').classList.add('open');
+}
+
+function fecharHist() { document.getElementById('histModal').classList.remove('open'); }
+function fecharHistSe(e) { if (e.target === document.getElementById('histModal')) fecharHist(); }
+
+function delHist(id, e) {
+  e.stopPropagation();
+  if (!confirm('Excluir este huddle do histórico?')) return;
+  let h = JSON.parse(localStorage.getItem('hh_hist') || '[]');
+  localStorage.setItem('hh_hist', JSON.stringify(h.filter(x => x.id !== id)));
+  abrirHist();
+}
+
+function verHist(id) {
+  const h = JSON.parse(localStorage.getItem('hh_hist') || '[]');
+  const x = h.find(y => y.id === id);
+  if (!x) return;
+  fecharHist();
+  document.getElementById('previewBox').textContent = x.texto;
+  ir(6);
+}
+
+/* ══════════════════════════════════════════
+   #14 — GERAR / SALVAR
+══════════════════════════════════════════ */
+function gerarSalvar() {
+  if (!validar(0)) { ir(0); return; }
+  const txt = montarTexto();
+  document.getElementById('previewBox').textContent = txt;
+  salvarHist(txt);
+  ir(6);
+  toast('Huddle gerado e salvo no histórico!', 'ok');
+}
+
+/* ══════════════════════════════════════════
+   #15 — TOAST
+══════════════════════════════════════════ */
+let _toastTimer = null;
+function toast(msg, tipo = 'ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `show ${tipo}`;
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => { t.className = ''; }, 3000);
+}
+
+/* ══════════════════════════════════════════
+   #16 — COPIAR
+══════════════════════════════════════════ */
+async function copiar() {
+  const txt = document.getElementById('previewBox').textContent;
+  try {
+    await navigator.clipboard.writeText(txt);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    Object.assign(ta.style, { position:'fixed', opacity:'0' });
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+  toast('Texto copiado!', 'ok');
+}
+
+/* ══════════════════════════════════════════
+   #17 — WHATSAPP
+══════════════════════════════════════════ */
+function abrirWA() {
+  const txt = document.getElementById('previewBox').textContent;
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+}
+
+/* ══════════════════════════════════════════
+   #18 — COMPARTILHAR NATIVO (Melhoria 8)
+   navigator.share() em Android/iOS
+══════════════════════════════════════════ */
+async function compartilharNativo() {
+  const txt = document.getElementById('previewBox').textContent;
+  try {
+    await navigator.share({
+      title: `Huddle Hospital da Cidade — ${dFmt()}`,
+      text: txt,
+    });
+  } catch (err) {
+    if (err.name !== 'AbortError') toast('Compartilhamento não suportado.', 'error');
+  }
+}
+
+/* ══════════════════════════════════════════
+   #19 — PDF PROFISSIONAL (Melhoria 9)
+   Relatório hospitalar com layout formal
+══════════════════════════════════════════ */
+function gerarPDF() {
+  const txt = document.getElementById('previewBox').textContent;
+  const nv  = estado.nivelPCP || 'R';
+  const cfg = PCP_NIVEIS[nv];
+  const corNv = { R:'#2ed573', 1:'#f5a623', 2:'#f97316', 3:'#ff4757' }[nv] || '#888';
+
+  const linhas = txt.split('\n').map(l => {
+    const el = l.trim();
+    if (el.startsWith('🏥'))  return `<h1 class="doc-title">${el.replace('🏥','').trim()}</h1>`;
+    if (el.startsWith('─'))   return `<hr>`;
+    if (/^\*\*|^\*[^*]/.test(el) || (el.startsWith('*') && el.endsWith('*')))
+      return `<h2>${el.replace(/\*/g,'')}</h2>`;
+    if (el.match(/^[🟢🟡🟠🔴]\s*\*NÍVEL PCP/))
+      return `<div class="pcp-banner" style="border-color:${corNv};color:${corNv};">${el.replace(/\*/g,'')}</div>`;
+    if (el === '') return `<div style="height:6px;"></div>`;
+    if (el.startsWith('•')) return `<div class="item">  ${el}</div>`;
+    if (el.startsWith('↳')) return `<div class="sub">    ${el}</div>`;
+    if (el.startsWith('📝')) return `<div class="obs">${el}</div>`;
+    if (el.startsWith('_'))  return `<div class="footer">${el.replace(/_/g,'')}</div>`;
+    return `<div class="row">${el}</div>`;
+  }).join('');
+
+  const w = window.open('', '_blank');
+  w.document.write(`<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8">
+<title>Huddle Hospital da Cidade — ${dFmt()}</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', Arial, sans-serif; font-size: 12px; color: #111;
+         background: #fff; padding: 28px 36px; max-width: 760px; margin: 0 auto; }
+  /* CABEÇALHO */
+  .header { display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 3px solid #003366; padding-bottom: 12px; margin-bottom: 18px; }
+  .header-logo { font-size: 28px; }
+  .header-info { text-align: right; }
+  .header-title { font-size: 17px; font-weight: 800; color: #003366; letter-spacing: -.3px; }
+  .header-sub   { font-size: 11px; color: #666; margin-top: 2px; }
+  .header-meta  { font-size: 11px; color: #444; margin-top: 6px; line-height: 1.6; }
+  /* PCP BANNER */
+  .pcp-banner { border: 2px solid; border-radius: 8px; padding: 8px 14px;
+                font-size: 14px; font-weight: 800; margin: 12px 0; }
+  /* CONTEÚDO */
+  h1.doc-title { font-size: 16px; font-weight: 800; color: #003366; margin-bottom: 4px; }
+  h2 { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .6px;
+       color: #003366; margin: 14px 0 6px; background: #f0f4f8;
+       padding: 5px 8px; border-radius: 4px; }
+  hr { border: none; border-top: 1px solid #ddd; margin: 10px 0; }
+  .item { padding: 2px 0 2px 8px; border-left: 2px solid #ddd; margin: 2px 0; line-height: 1.5; }
+  .sub  { padding: 1px 0 1px 22px; color: #444; font-size: 11px; line-height: 1.5; }
+  .row  { padding: 2px 0; line-height: 1.5; }
+  .obs  { background: #fffde7; border-left: 3px solid #f5a623; padding: 6px 10px;
+          border-radius: 4px; margin: 8px 0; font-style: italic; }
+  .footer { text-align: center; color: #999; font-size: 10px; margin-top: 14px;
+            border-top: 1px solid #eee; padding-top: 8px; }
+  /* RODAPÉ */
+  .assinatura { margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .assin-box  { border-top: 1px solid #333; padding-top: 6px; font-size: 11px; color: #444; }
+  @media print {
+    body { padding: 16px 20px; }
+    .no-print { display: none; }
+  }
+</style></head><body>
+<div class="header">
+  <div>
+    <div class="header-logo">🏥</div>
+  </div>
+  <div class="header-info">
+    <div class="header-title">Huddle Hospital da Cidade</div>
+    <div class="header-sub">Relatório Diário de Capacidade e Pressão</div>
+    <div class="header-meta">
+      📅 ${dFmt()} &nbsp;|&nbsp; Turno: ${vv('f_turno')}<br>
+      👤 Condutor: ${vv('f_condutor')}
+    </div>
+  </div>
+</div>
+${linhas}
+<div class="assinatura">
+  <div class="assin-box">Assinatura do Condutor / Responsável</div>
+  <div class="assin-box">Visto / Aprovação</div>
+</div>
+<script>window.onload = () => { window.print(); }<\/script>
+</body></html>`);
+  w.document.close();
+}
+
+/* ══════════════════════════════════════════
+   #20 — UTILITÁRIOS
+══════════════════════════════════════════ */
+function novoHuddle() {
+  if (!confirm('Iniciar novo huddle? Os dados não salvos serão perdidos.')) return;
+  location.reload();
+}
+</script>
+</body>
+</html>
